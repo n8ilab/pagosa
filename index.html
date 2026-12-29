@@ -63,7 +63,13 @@ main{padding:0 14px 40px;max-width:760px;margin:0 auto}
 .sh-in{background:var(--bg);border:1px solid var(--line);width:100%;max-width:640px;max-height:90vh;overflow:auto;border-radius:20px;padding:14px}
 .x{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:50%;width:34px;height:34px;font-size:16px}
 iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
-.ck li{padding:6px 0;border-bottom:1px solid var(--line);list-style:none}.ck{padding:0;margin:0}
+.pbar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),#86efac);transition:width .3s}
+.ckh{font-size:15px;font-weight:900;margin:16px 0 2px;color:var(--ac2)}.ckh small{font-weight:600;color:#cbd5e1;margin-left:6px}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ck .bx{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--ac);display:grid;place-items:center;font-size:16px;font-weight:900;color:#0b1526;margin-top:1px;transition:background .15s}
+.ck b{display:block;font-size:15px}.ck span{font-size:14px;color:#cbd5e1;line-height:1.4}.ck.on .bx{background:#86efac;border-color:#86efac}.ck.on b,.ck.on span{opacity:.5;text-decoration:line-through}
+.ref{margin-top:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.05)}.refg{display:grid;grid-template-columns:1fr auto;gap:3px 12px;font-size:14px}.refg b{text-align:right}
+.lnk{display:block;margin:10px auto 0;background:none;border:0;color:var(--ac);font-size:14px;text-decoration:underline}
 footer{text-align:center;margin-top:24px}footer b{color:var(--ac);font-size:17px}
 #gate{position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 30%,#1e3a5f,#0a1626);display:grid;place-items:center}
 </style></head><body data-t="cold">
@@ -107,7 +113,22 @@ const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');i
       <div class="s" style="margin-top:8px">Your email app opens with it filled in: just tap Send. Ronyn and Raelyn both get it; the first OK books it.</div>
     </div>
     <div class="l" style="margin-top:16px">Coming up</div><div id="up"></div></div>
-  <div class="c"><div class="l">🧰 Opening &amp; closing checklist</div><ul class="ck"><li>🔜 Ronyn &amp; Raelyn's winterize steps go here as a tap-to-check list.</li></ul></div>
+  <div class="c" id="ckC"><div class="l" style="display:flex;align-items:center;gap:8px"><span style="flex:1">🧰 Leaving the house</span><span id="ckN" style="letter-spacing:0;color:#fff"></span></div>
+    <div class="pbar"><i id="ckBar"></i></div>
+    <div class="s" style="margin:8px 0 2px">Tap each task as you finish it. Your checks stay on this phone until you send.</div>
+    <div id="ckL"></div>
+    <div class="ref"><div class="l" style="margin-bottom:4px">🧪 Antifreeze quick reference</div>
+      <div class="refg"><span>Each toilet bowl</span><b>½ cup</b><span>Each toilet tank</span><b>½ cup</b><span>Each bathroom sink / tub drain</span><b>½ cup</b>
+      <span>Each kitchen sink drain</span><b>½ cup</b><span>Washing machine wall drain</span><b>½ cup</b><span>Washing machine hose</span><b>A little</b><span>Dishwasher bottom</span><b>¼ cup</b></div>
+      <div class="s" style="margin-top:6px">⚠ Non-toxic RV/marine plumbing antifreeze only, never automotive antifreeze.</div></div>
+    <div class="ref"><div class="l" style="margin-bottom:4px">🚛 Landfill</div>
+      <a href="https://maps.google.com/?q=9179+County+Road+500,+Pagosa+Springs,+CO" target="_blank" rel="noopener">9179 County Road 500, Pagosa Springs</a>
+      <div class="s" style="margin-top:4px">Mon-Fri 7 AM - 3:30 PM · Sat 10 AM - Noon <span style="opacity:.7">(confirm before going)</span></div></div>
+    <div class="l" style="margin-top:16px">✍ Completed by</div>
+    <div class="frm"><input class="w" id="ckWho" placeholder="Your name(s)"><input class="w" id="ckNote" placeholder="Notes for Ronyn &amp; Raelyn (anything broken, low on supplies…)"></div>
+    <button class="big-btn" id="ckGo">📧 Send results to Ronyn &amp; Raelyn</button>
+    <div class="s" id="ckMsg" style="margin-top:8px">Your email app opens with the results filled in: just tap Send. Pam passes it to both of them.</div>
+    <button id="ckReset" class="lnk">Start a fresh checklist</button></div>
   <div class="c"><div class="l">🔗 Handy</div><div class="links">
     <a href="https://wolfcreekski.com/snow-report/" target="_blank" rel="noopener">⛷ Wolf Creek report</a>
     <a href="https://www.cotrip.org/" target="_blank" rel="noopener">🛣 Wolf Creek Pass roads</a>
@@ -225,6 +246,53 @@ $('bGo').onclick = () => {
   location.href = 'mailto:n8ilab@gmail.com?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(body);
   $('sel').innerHTML = '📧 Your email app is opening: just tap <b>Send</b>. It shows here as "waiting on OK" until Ronyn or Raelyn approves.';
 };
+// 🧰 leaving checklist (Ronyn & Raelyn's departure checklist, 12/29). Checks saved on the phone; results mailed to Pam -> both sisters.
+const CK = [
+  ['🧹 Cleaning the house', '', [
+    ['c1', 'Vacuum all carpets', ''],
+    ['c2', 'Sweep and mop', 'Kitchen, hallway and bathrooms.'],
+    ['c3', 'Clean the bathrooms', 'Bathtubs, toilets, mirrors and vanities.'],
+    ['c4', 'Wash and replace linens', 'All bed linens and bath towels used during your stay.'],
+    ['c5', 'Clean out the wood stove', 'Only once it is completely cool.'],
+    ['c6', 'Sweep the garage and outside deck', ''],
+    ['c7', 'Refrigerator and freezer', 'Empty and clean both, including ice trays. Prop the refrigerator door open.'],
+    ['c8', 'Dust all furniture', ''],
+    ['c9', 'Take all trash to the landfill', 'Address and hours below.'],
+    ['c10', 'Replace supplies you used', 'Trash bags, paper towels, laundry detergent, dish detergent.']]],
+  ['❄ Winterizing', 'water + antifreeze', [
+    ['w1', 'Shut off the water', 'Main water supply by the road.'],
+    ['w2', 'Open the outside faucet', 'On the side of the house.'],
+    ['w3', 'Toilets', 'Flush all toilets. ½ cup antifreeze in each bowl and ½ cup in each tank.'],
+    ['w4', 'Bathroom sinks and tubs', 'Open all faucets. ½ cup antifreeze down each sink and tub drain, both bathrooms.'],
+    ['w5', 'Washing machine', 'Pull the drain hose out of the wall. ½ cup antifreeze in the wall drain, a little in the hose. Push the hose back in all the way.'],
+    ['w6', 'Kitchen sink', 'Open the faucet. ½ cup antifreeze down each drain.'],
+    ['w7', 'Dishwasher', '¼ cup antifreeze in the bottom.'],
+    ['w8', 'Garage breakers', 'Turn off all garage breakers as directed, after confirming nothing essential needs power.'],
+    ['w9', 'Final faucet check', 'Leave ALL faucets open when you leave.']]]];
+const ckAll = CK.flatMap(s => s[2]);
+let ckS = JSON.parse(localStorage.getItem('pg.ck') || '{}');
+function ckDraw() {
+  $('ckL').innerHTML = CK.map(([h, sub, L]) => `<div class="ckh">${h}<small>${L.filter(x => ckS[x[0]]).length}/${L.length}${sub ? ' · ' + sub : ''}</small></div>`
+    + L.map(([id, t, d]) => `<div class="ck ${ckS[id] ? 'on' : ''}" data-ck="${id}"><div class="bx">${ckS[id] ? '✓' : ''}</div><div><b>${t}</b>${d ? `<span>${d}</span>` : ''}</div></div>`).join('')).join('');
+  const n = ckAll.filter(x => ckS[x[0]]).length;
+  $('ckN').textContent = `${n} / ${ckAll.length}`; $('ckBar').style.width = (n / ckAll.length * 100) + '%';
+  $('ckL').querySelectorAll('[data-ck]').forEach(el => el.onclick = () => { const k = el.dataset.ck; if (ckS[k]) delete ckS[k]; else ckS[k] = Date.now(); localStorage.setItem('pg.ck', JSON.stringify(ckS)); ckDraw(); });
+}
+ckDraw();
+$('ckWho').value = localStorage.getItem('pg.name') || '';
+$('ckGo').onclick = () => {
+  const who = $('ckWho').value.trim(); if (!who) { $('ckWho').focus(); return alert('Add your name in "Completed by".'); }
+  localStorage.setItem('pg.name', who);
+  const n = ckAll.filter(x => ckS[x[0]]).length, miss = ckAll.filter(x => !ckS[x[0]]);
+  if (miss.length && !confirm(`${miss.length} task${miss.length > 1 ? 's are' : ' is'} not checked. Send anyway?`)) return;
+  const when = new Date().toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const body = `Completed by: ${who}\nWhen: ${when}\nDone: ${n} of ${ckAll.length}\nNotes: ${$('ckNote').value.trim() || '-'}\n\n--- checklist ---\n`
+    + CK.map(([h, , L]) => h.replace(/^\S+ /, '').toUpperCase() + '\n' + L.map(([id, t]) => `${ckS[id] ? '[x]' : '[ ] NOT DONE:'} ${t}`).join('\n')).join('\n\n')
+    + '\n--- end ---\n\n(Just tap Send.)';
+  location.href = 'mailto:n8ilab@gmail.com?subject=' + encodeURIComponent(`PAGOSA CHECKLIST: ${who} (${n}/${ckAll.length})`) + '&body=' + encodeURIComponent(body);
+  $('ckMsg').innerHTML = '📧 Your email app is opening: just tap <b>Send</b>. Ronyn and Raelyn both get the results.';
+};
+$('ckReset').onclick = () => { if (confirm('Clear all checks and start over?')) { ckS = {}; localStorage.removeItem('pg.ck'); $('ckNote').value = ''; ckDraw(); } };
 // 🎥 cams
 document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => { $('camT').textContent = '🎥 ' + b.textContent.trim(); $('camF').src = 'https://live2.brownrice.com/embed/' + b.dataset.cam; $('cam').classList.add('on'); });
 $('camX').onclick = () => { $('cam').classList.remove('on'); $('camF').src = 'about:blank'; };
